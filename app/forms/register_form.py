@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, SubmitField
 from wtforms.validators import DataRequired, Email, Length, EqualTo, ValidationError
-from app.models.users import User
+#from app.models.users import User
 
 class RegistrationForm(FlaskForm):
     username = StringField('Имя пользователя',
@@ -14,7 +14,7 @@ class RegistrationForm(FlaskForm):
                                      validators=[DataRequired(), EqualTo('password')])
     submit = SubmitField('Зарегистрироваться')
 
-    def validate_username(self, username):
-        user = User.query.filter_by(username=username.data).first()
-        if user:
-            raise ValidationError('Это имя уже занято.')
+#    def validate_username(self, username):
+#        user = User.query.filter_by(username=username.data).first()
+#        if user:
+#            raise ValidationError('Это имя уже занято.')
