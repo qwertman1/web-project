@@ -7,6 +7,7 @@ from app.models.users import User
 app = Flask(__name__, template_folder='app/templates')
 app.config['SECRET_KEY'] = 'secret!'
 
+app = Flask(__name__, template_folder='app/templates')
 
 @app.route('/')
 @app.route('/index')

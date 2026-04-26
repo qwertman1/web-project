@@ -1,7 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, SubmitField
 from wtforms.validators import DataRequired, Email, Length, EqualTo, ValidationError
-from app.models.users import User
 
 class RegistrationForm(FlaskForm):
     username = StringField('Имя пользователя',
