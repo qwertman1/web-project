@@ -1,15 +1,33 @@
 from flask import Flask, render_template, redirect
 from app.forms.register_form import RegistrationForm
+from app.forms.login_form import LoginForm
 from app import database
 from app.models.users import User
+from flask_login import LoginManager, login_user, logout_user, current_user, login_required
 
 app = Flask(__name__, template_folder='app/templates')
 app.config['SECRET_KEY'] = 'secret!'
+login_manager = LoginManager()
+login_manager.init_app(app)
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    db_sess = database.create_session()
+    return db_sess.get(User, user_id)
+
 
 @app.route('/')
 @app.route('/index')
 def index():
     return render_template('index.html')
+
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    return redirect('/')
 
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -40,7 +58,7 @@ def register():
 def login():
     form = LoginForm()
     if form.validate_on_submit():
-        db_sess = db_session.create_session()
+        db_sess = database.create_session()
         user = db_sess.query(User).filter(User.email == form.email.data).first()
         if user and user.check_password(form.password.data):
             login_user(user, remember=form.remember_me.data)
