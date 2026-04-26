@@ -17,7 +17,7 @@ def global_init(db_file):
     print(f'Db loaded: {connection_string}')
     engine = sa.create_engine(connection_string, echo=False)
     __factory = orm.sessionmaker(bind=engine)
-    from models import users, collection, game
+    from .models import users, collection, game
     SqlAlchemyBase.metadata.create_all(engine)
 
 

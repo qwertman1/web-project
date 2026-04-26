@@ -1,13 +1,10 @@
 from flask import Flask, render_template, redirect
-from app.models.users import create_new_user
 from app.forms.register_form import RegistrationForm
 from app import database
 from app.models.users import User
 
 app = Flask(__name__, template_folder='app/templates')
 app.config['SECRET_KEY'] = 'secret!'
-
-app = Flask(__name__, template_folder='app/templates')
 
 @app.route('/')
 @app.route('/index')
@@ -29,13 +26,11 @@ def register():
             print(3)
             return render_template('registation.html', title='Регистрация', form=form,
                                    message='Уже существует')
-        print(4)
-        username = form.username.data
-        email = form.email.data
-        password = form.password.data
-        print(5)
-        create_new_user(username=username, email=email, password=password)
-        print(6)
+
+        user = User(name=form.username.data, email=form.email.data)
+        user.set_password(form.password.data)
+        db_session.add(user)
+        db_session.commit()
         # return render_template('success.html')
         return redirect("/")
     return render_template('register.html', form=form)
@@ -43,8 +38,17 @@ def register():
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    pass
+    form = LoginForm()
+    if form.validate_on_submit():
+        db_sess = db_session.create_session()
+        user = db_sess.query(User).filter(User.email == form.email.data).first()
+        if user and user.check_password(form.password.data):
+            login_user(user, remember=form.remember_me.data)
+            return redirect('/')
+        return render_template('login.html', message='Неверный логин или пароль', form=form)
+    return render_template('login.html', title='Авторизация', form=form)
 
 
 if __name__ == '__main__':
+    database.global_init("app/tracker_db.db")
     app.run(port=8080)
