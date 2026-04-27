@@ -1,11 +1,11 @@
-from flask import Flask, render_template, redirect
+from flask import Flask, render_template, redirect, session, g
 from app.forms.register_form import RegistrationForm
 from app.forms.login_form import LoginForm
 from app import database
 from app.models.users import User
 from flask_login import LoginManager, login_user, logout_user, current_user, login_required
 
-app = Flask(__name__, template_folder='app/templates')
+app = Flask(__name__, template_folder='app/templates', static_folder='app/static')
 app.config['SECRET_KEY'] = 'secret!'
 login_manager = LoginManager()
 login_manager.init_app(app)
