@@ -45,11 +45,10 @@ def register():
             return render_template('registation.html', title='Регистрация', form=form,
                                    message='Уже существует')
 
-        user = User(name=form.username.data, email=form.email.data)
+        user = User(name=form.username.data, email=form.email.data, steam_id=form.steam_id.data)
         user.set_password(form.password.data)
         db_session.add(user)
         db_session.commit()
-        # return render_template('success.html')
         return redirect("/")
     return render_template('register.html', form=form)
 
@@ -65,6 +64,11 @@ def login():
             return redirect('/')
         return render_template('login.html', message='Неверный логин или пароль', form=form)
     return render_template('login.html', title='Авторизация', form=form)
+
+
+@app.route('/wishlist')
+def wishlist():
+    return render_template('base.html', title='Wishlist')
 
 
 if __name__ == '__main__':

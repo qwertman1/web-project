@@ -1,4 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>CAT</h1>
+{% if not current_user.is_authenticated %}
+    <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-height: 70vh;">
+        <h1 class="mb-4">Добро пожаловать!</h1>
+        <div class="d-flex gap-3">
+            <a href="/register" class="btn btn-outline-light btn-lg">Регистрация</a>
+            <a href="/login" class="btn btn-primary btn-lg">Вход</a>
+        </div>
+    </div>
+{% else %}
+    <meta http-equiv="refresh" content="0;url=/wishlist">
+{% endif %}
 {% endblock content %}

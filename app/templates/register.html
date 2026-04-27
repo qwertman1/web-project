@@ -25,7 +25,13 @@
                 {{ form.confirm_password.label(class="form-control-label") }}
                 {{ form.confirm_password(class="form-control form-control-lg") }}
             </div>
+
+            <div class="form-group">
+                {{ form.steam_id.label(class="form-control-label") }}
+                {{ form.steam_id(class="form-control form-control-lg") }}
+            </div>
         </fieldset>
+        <br>
         <div class="form-group">
             {{ form.submit(class="btn btn-outline-info") }}
         </div>
