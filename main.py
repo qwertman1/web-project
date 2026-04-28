@@ -1,9 +1,11 @@
-from flask import Flask, render_template, redirect, session, g
+from flask import Flask, render_template, redirect, session, request, url_for
 from app.forms.register_form import RegistrationForm
 from app.forms.login_form import LoginForm
+from app.forms.profile_form import ProfileForm
 from app import database
 from app.models.users import User
 from flask_login import LoginManager, login_user, logout_user, current_user, login_required
+import os
 
 app = Flask(__name__, template_folder='app/templates', static_folder='app/static')
 app.config['SECRET_KEY'] = 'secret!'
@@ -67,9 +69,48 @@ def login():
     return render_template('login.html', title='Авторизация', form=form)
 
 
-@app.route('/wishlist')
-def wishlist():
-    return render_template('base.html', title='Wishlist')
+@app.route('/collection')
+def collection():
+    return render_template('base.html', title='Библиотека')
+
+
+@app.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+    form = ProfileForm()
+    db_sess = database.create_session()
+    user = db_sess.get(User, current_user.id)
+
+    if request.method == 'GET':
+        form.name.data = user.name
+        form.email.data = user.email
+
+    if form.validate_on_submit():
+        if form.name.data and form.name.data.strip():
+            user.name = form.name.data.strip()
+
+        if form.email.data and form.email.data.strip():
+            user.email = form.email.data.strip()
+
+        if form.new_password.data:
+            if (not form.current_password.data and
+                    not user.check_password(form.current_password.data)):
+                return render_template('profile.html', title='Профиль', form=form)
+            user.set_password(form.new_password.data)
+
+        if form.avatar.data and form.avatar.data.filename:
+            avatars_dir = os.path.join(app.static_folder, 'img', 'avatars')
+
+            ext = os.path.splitext(form.avatar.data.filename)[1].lower()
+            ava_name = f'{user.name}_avatar{ext}'
+            ava_path = os.path.join(avatars_dir, ava_name)
+            form.avatar.data.save(ava_path)
+            user.avatar = url_for('static', filename=f'img/avatars/{ava_name}')
+
+        db_sess.commit()
+        return redirect('/')
+
+    return render_template('profile.html', title='Профиль', form=form)
 
 
 if __name__ == '__main__':
