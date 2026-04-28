@@ -49,6 +49,7 @@ def register():
         user.set_password(form.password.data)
         db_session.add(user)
         db_session.commit()
+        login_user(user, remember=True)
         return redirect("/")
     return render_template('register.html', form=form)
 
