@@ -7,7 +7,7 @@ from sqlalchemy import orm
 class Game(SqlAlchemyBase):
     __tablename__ = 'game'
     id = sqlalchemy.Column(sqlalchemy.Integer, primary_key=True)
-    title = sqlalchemy.Column(sqlalchemy.String, unique=True)
+    title = sqlalchemy.Column(sqlalchemy.String)
     slug = sqlalchemy.Column(sqlalchemy.String)
     description = sqlalchemy.Column(sqlalchemy.String)
     genres = sqlalchemy.Column(sqlalchemy.String)

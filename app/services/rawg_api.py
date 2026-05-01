@@ -13,5 +13,3 @@ def get_game_info(game_title):
         print("Ошибка выполнения запроса:")
         print(server_address)
     return response.json()
-
-pprint.pprint((get_game_info('Dota-2')))
