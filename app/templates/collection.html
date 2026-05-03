@@ -1,17 +1,22 @@
 {% extends "base.html" %}
 
 {% block content %}
-<link rel="stylesheet" href="static/css/styles.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+<h2>Моя коллекция игр ({{ game_count }})</h2>
+
 <div class="game-grid">
+    {% for game in games %}
     <div class="game-card">
         <div class="image-wrapper">
-            <img src="https://media.rawg.io/media/games/6fc/6fcf4cd3b17c288821388e6085bb0fc9.jpg">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/{{ game.appid }}/header.jpg" alt="{{ game.name }}">
         </div>
         <div class="card-info">
             <div class="platform-icons">🌐 💻 🎮</div>
-            <h3 class="title">Игра</h3>
-            <span class="likes-count">+ 148 </span>
+            <h3 class="title">{{ game.name }}</h3>
+            <span class="likes-count">⏱ {{ (game.playtime_forever / 60)|round|int }} ч.</span>
         </div>
     </div>
+    {% endfor %}
 </div>
 {% endblock content %}

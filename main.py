@@ -73,21 +73,13 @@ def login():
 
 
 @app.route('/collection')
+@login_required
 def collection():
     file = get_owned_games(current_user.steam_id)
-    game_count = file['response']['game_count']
-    games = file['response']['games']
-    db_sess = database.create_session()
-    for i in range(game_count):
-        slg_text = slugify(games[i]['name'])
-        game = db_sess.query(Game).filter(Game.slug == slg_text).first()
-        if not game:
-            info = get_game_info(slg_text) # ошибка здесь
-            game = Game(release_date=info['released'], description=info['description'], image=info['background_image'], \
-                            title=info['name_original'], slug=slg_text, developer=info['developers'][0]['name'])
-            db_sess.add(game)
-            db_sess.commit()
-    return render_template('collection.html', title='Библиотека')
+    game_count = file['response'].get('game_count', 0)
+    games = file['response'].get('games', [])
+    return render_template('collection.html', games=games, game_count=game_count)
+
 
 
 @app.route('/profile', methods=['GET', 'POST'])

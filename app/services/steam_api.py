@@ -39,3 +39,5 @@ def save_avatar(steam_id):
     with open(f'app/static/img/avatars/{ava_filename}', "wb") as f:
         f.write(requests.get(ava_url).content)
     return ava_filename
+
+pprint.pprint(get_owned_games(76561199041431019))
