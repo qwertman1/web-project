@@ -1,12 +1,14 @@
+from json import dumps
 from flask import Flask, render_template, redirect, session, request, url_for
 from app.forms.register_form import RegistrationForm
 from app.forms.login_form import LoginForm
 from app.forms.profile_form import ProfileForm
 from app import database
 from app.models.users import User
-from slugify import slugify
+
 from flask_login import LoginManager, login_user, logout_user, current_user, login_required
 import os
+from app.models.user_game import UserGame
 from app.models.game import Game
 from app.services.steam_api import save_avatar, get_owned_games
 from app.services.rawg_api import get_game_info
@@ -20,7 +22,9 @@ login_manager.init_app(app)
 @login_manager.user_loader
 def load_user(user_id):
     db_sess = database.create_session()
-    return db_sess.get(User, user_id)
+    user = db_sess.get(User, user_id)
+    db_sess.close()
+    return user
 
 
 @app.route('/')
@@ -75,11 +79,71 @@ def login():
 @app.route('/collection')
 @login_required
 def collection():
-    file = get_owned_games(current_user.steam_id)
-    game_count = file['response'].get('game_count', 0)
-    games = file['response'].get('games', [])
-    return render_template('collection.html', games=games, game_count=game_count)
+    sort_by = request.args.get('sort', 'time')
+    status_filter = request.args.get('status_filter', 'all')
+    data = get_owned_games(current_user.steam_id)
+    games = data['response'].get('games', [])
+    db_sess = database.create_session()
+    try:
+        user_statuses = {
+            ug.game_id: ug.status
+            for ug in db_sess.query(UserGame).filter(UserGame.user_id == current_user.id).all()
+        }
+        processed_games = []
+        for game in games:
+            appid_str = str(game.get('appid'))
+            current_status = user_statuses.get(appid_str, 'owned')
+            game['current_status'] = user_statuses.get(appid_str, 'owned')
+            if status_filter == 'all' or current_status == status_filter:
+                processed_games.append(game)
+        if sort_by == 'alphabet':
+            processed_games = sorted(processed_games, key=lambda game: game.get('name', '').lower())
+        elif sort_by == 'status':
 
+            priority = {
+                'playing': 1,
+                'toplay': 2,
+                'beaten': 3,
+                'owned': 4,
+                'dropped': 5
+            }
+            processed_games = sorted(processed_games,
+                                     key=lambda g: priority.get(g.get('current_status'), 99))
+        else:
+            processed_games = sorted(processed_games,
+                                     key=lambda game: game.get('playtime_forever', 0), reverse=True)
+        return render_template('collection.html', games=processed_games,
+                               game_count=len(processed_games),
+                               sort_by=sort_by, current_filter=status_filter)
+    finally:
+        db_sess.close()
+
+
+@app.route('/update_status', methods=['POST'])
+@login_required
+def update_status():
+    data = request.json
+    game_id = str(data.get('game_id'))
+    new_status = data.get('status')
+
+    db_sess = database.create_session()
+    user_game = db_sess.query(UserGame).filter(
+        UserGame.user_id == current_user.id,
+        UserGame.game_id == game_id
+    ).first()
+
+    if user_game:
+        user_game.status = new_status
+    else:
+        user_game = UserGame(
+            user_id=current_user.id,
+            game_id=game_id,
+            status=new_status
+        )
+        db_sess.add(user_game)
+
+    db_sess.commit()
+    return dumps({'success': True})
 
 
 @app.route('/profile', methods=['GET', 'POST'])
@@ -92,6 +156,7 @@ def profile():
     if request.method == 'GET':
         form.name.data = user.name
         form.email.data = user.email
+        form.steam_id.data = user.steam_id
 
     if form.validate_on_submit():
         if form.name.data:
@@ -99,6 +164,9 @@ def profile():
 
         if form.email.data:
             user.email = form.email.data.strip()
+
+        if form.steam_id.data:
+            user.steam_id = form.steam_id.data.strip()
 
         if form.new_password.data:
             if (not form.current_password.data and
@@ -110,7 +178,7 @@ def profile():
             ext = os.path.splitext(form.avatar.data.filename)[1].lower()
             ava_filename = f'{user.name}_avatar{ext}'
             ava_path = os.path.join('app', 'static', 'img', 'avatars', ava_filename)
-            print(ava_path)
+            # print(ava_path)
             form.avatar.data.save(ava_path)
             user.avatar = url_for('static', filename=f'img/avatars/{ava_filename}')
 

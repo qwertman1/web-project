@@ -69,7 +69,6 @@ body {
     font-weight: 700;
 }
 
-/* Стили форм */
 .content-section {
     background: var(--card-bg);
     padding: 30px;
@@ -93,4 +92,36 @@ body {
 .form-control-label {
     color: var(--text-secondary);
     margin-bottom: 5px;
+}
+.filter-menu {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    text-decoration: none;
+    padding: 8px 20px;
+    border-radius: 25px;
+    background-color: #1a1a1a;
+    color: #b0b0b0;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid #333;
+    transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+    background-color: #252525;
+    border-color: #555;
+    color: #fff;
+}
+
+
+.filter-btn.active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
 }

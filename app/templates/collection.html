@@ -4,19 +4,82 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 
 <h2>Моя коллекция игр ({{ game_count }})</h2>
+<div class="filter-menu" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="{{ url_for('collection', sort=sort_by, status_filter='all') }}"
+       class="filter-btn {% if current_filter == 'all' %}active{% endif %}">Все</a>
+
+    <a href="{{ url_for('collection', sort=sort_by, status_filter='playing') }}"
+       class="filter-btn {% if current_filter == 'playing' %}active{% endif %}">Играю</a>
+
+    <a href="{{ url_for('collection', sort=sort_by, status_filter='toplay') }}"
+       class="filter-btn {% if current_filter == 'toplay' %}active{% endif %}">В планах</a>
+
+    <a href="{{ url_for('collection', sort=sort_by, status_filter='beaten') }}"
+       class="filter-btn {% if current_filter == 'beaten' %}active{% endif %}">Пройдено</a>
+
+    <a href="{{ url_for('collection', sort=sort_by, status_filter='dropped') }}"
+       class="filter-btn {% if current_filter == 'dropped' %}active{% endif %}">Брошено</a>
+</div>
+<form method="GET" class="mb-3">
+    <input type="hidden" name="status_filter" value="{{ current_filter }}">
+    <label for="sortSelect">Сортировка:</label>
+    <select id="sortSelect" name="sort" onchange="this.form.submit()">
+        {% if sort_by == 'time' %}
+        <option value="time" selected>По времени в игре</option>
+        <option value="alphabet">По алфавиту</option>
+        {% else %}
+        <option value="time">По времени в игре</option>
+        <option value="alphabet" selected>По алфавиту</option>
+        {% endif %}
+        <option value="status" {% if sort_by == 'status' %}selected{% endif %}>По статусу</option>
+    </select>
+</form>
 
 <div class="game-grid">
     {% for game in games %}
     <div class="game-card">
         <div class="image-wrapper">
-            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/{{ game.appid }}/header.jpg" alt="{{ game.name }}">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/{{ game.appid }}/header.jpg"
+                 alt="{{ game.name }}">
         </div>
         <div class="card-info">
-            <div class="platform-icons">🌐 💻 🎮</div>
             <h3 class="title">{{ game.name }}</h3>
             <span class="likes-count">⏱ {{ (game.playtime_forever / 60)|round|int }} ч.</span>
+            <select class="status-select" onchange="changeStatus('{{ game.appid }}', this.value)">
+            <option value="owned" {% if game.current_status == 'owned' %}selected{% endif %}>В коллекции</option>
+            <option value="playing" {% if game.current_status == 'playing' %}selected{% endif %}>Играю</option>
+            <option value="toplay" {% if game.current_status == 'toplay' %}selected{% endif %}>В планах</option>
+            <option value="beaten" {% if game.current_status == 'beaten' %}selected{% endif %}>Пройдено</option>
+            <option value="dropped" {% if game.current_status == 'dropped' %}selected{% endif %}>Брошено</option>
+        </select>
         </div>
     </div>
     {% endfor %}
 </div>
+<script>
+    function changeStatus(gameId, newStatus) {
+        fetch('/update_status', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                game_id: gameId,
+                status: newStatus
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('Статус обновлен для игры:', gameId);
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('sort') === 'status') {
+                    window.location.reload();
+                }
+            }
+        })
+        .catch(error => console.error('Ошибка:', error));
+    }
+</script>
 {% endblock content %}
+
