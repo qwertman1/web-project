@@ -75,11 +75,16 @@ def login():
 @app.route('/collection')
 @login_required
 def collection():
-    file = get_owned_games(current_user.steam_id)
-    game_count = file['response'].get('game_count', 0)
-    games = file['response'].get('games', [])
-    return render_template('collection.html', games=games, game_count=game_count)
-
+    sort_by = request.args.get('sort', 'time')
+    data = get_owned_games(current_user.steam_id)
+    game_count = data['response'].get('game_count', 0)
+    games = data['response'].get('games', [])
+    if sort_by == 'alphabet':
+        games = sorted(games, key=lambda game: game.get('name', '').lower())
+    else:
+        games = sorted(games, key=lambda game: game.get('playtime_forever', 0), reverse=True)
+    return render_template('collection.html', games=games, game_count=game_count,
+        sort_by=sort_by)
 
 
 @app.route('/profile', methods=['GET', 'POST'])
@@ -92,6 +97,7 @@ def profile():
     if request.method == 'GET':
         form.name.data = user.name
         form.email.data = user.email
+        form.steam_id.data = user.steam_id
 
     if form.validate_on_submit():
         if form.name.data:
@@ -99,6 +105,9 @@ def profile():
 
         if form.email.data:
             user.email = form.email.data.strip()
+
+        if form.steam_id.data:
+            user.steam_id = form.steam_id.data.strip()
 
         if form.new_password.data:
             if (not form.current_password.data and

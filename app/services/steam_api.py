@@ -1,7 +1,6 @@
 # steam_api.py - сервис для работы с API Steam для получения информации о играх и пользователях на его аккаунте
 # он самый главный для получения информации, что потом использовать в rawg api
 import requests
-import pprint
 from app import database
 from app.models.users import User
 
@@ -39,5 +38,3 @@ def save_avatar(steam_id):
     with open(f'app/static/img/avatars/{ava_filename}', "wb") as f:
         f.write(requests.get(ava_url).content)
     return ava_filename
-
-pprint.pprint(get_owned_games(76561199041431019))

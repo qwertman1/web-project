@@ -13,6 +13,10 @@ class ProfileForm(FlaskForm):
         "Email",
         validators=[Optional(), Email()],
     )
+    steam_id = StringField(
+        "Steam ID",
+        validators=[Optional(), Length(min=17, max=17)],
+    )
     avatar = FileField(
         "Аватар",
         validators=[Optional(), FileAllowed(["jpg", "jpeg", "png", "webp"], "Этот формат не поддерживается")],

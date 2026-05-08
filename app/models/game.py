@@ -17,4 +17,3 @@ class Game(SqlAlchemyBase):
     release_date = sqlalchemy.Column(sqlalchemy.String)
     game_url = sqlalchemy.Column(sqlalchemy.String)
     image = sqlalchemy.Column(sqlalchemy.String)
-
