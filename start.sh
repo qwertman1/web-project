@@ -1,5 +1,4 @@
-cd web-project # Your app working directory!!!
-export PORT=5000
+export PORT=8080
 unset PIP_USER
 
 # Create venv if not exists
