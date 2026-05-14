@@ -1,4 +1,4 @@
-cd web-project # Your app working directory!!!
+cd "$(dirname "$0")"# Your app working directory!!!
 export PORT=5000
 unset PIP_USER
 
