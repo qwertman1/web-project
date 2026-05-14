@@ -1,5 +1,4 @@
 #!/bin/bash
-# Переходим в папку, где лежит main.py
 cd "$(dirname "$0")"
 
 export PORT=8080
