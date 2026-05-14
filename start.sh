@@ -1,37 +1,25 @@
 #!/bin/bash
+# Переходим в папку, где лежит main.py
 cd "$(dirname "$0")"
 
 export PORT=8080
 unset PIP_USER
 
-if command -v python3 &>/dev/null; then
-    PYTHON_EXE=$(command -v python3)
-elif command -v python &>/dev/null; then
-    PYTHON_EXE=$(command -v python)
-else
-    echo "ОШИБКА: Python не найден в системе!"
-    exit 1
-fi
-
-echo "Используется интерпретатор: $PYTHON_EXE"
-
-# Попытка создать venv (если это разрешено окружением)
+# Create venv if not exists
 if [ ! -d "venv" ]; then
-    echo "Создание виртуального окружения..."
-    $PYTHON_EXE -m venv venv --system-site-packages || echo "Предупреждение: Не удалось создать venv, пробуем без него."
+    echo "Creating virtual environment with system site packages..."
+    python3 -m venv venv --system-site-packages
 fi
 
-# Активация, если venv существует
-if [ -f "venv/bin/activate" ]; then
-    source venv/bin/activate
-fi
+# Activate
+source venv/bin/activate
 
-# Установка зависимостей через найденный Python
+# Try install (might fail if pip is broken, but packages should be there from packager_tool)
 if [ -f "requirements.txt" ]; then
-    echo "Проверка зависимостей..."
-    $PYTHON_EXE -m pip install --upgrade pip
-    $PYTHON_EXE -m pip install -r requirements.txt || echo "Pip не смог установить пакеты, продолжаем..."
+    echo "Checking dependencies..."
+    # We skip pip install if it fails, assuming packager_tool handled it
+    pip install -r requirements.txt || echo "Pip install failed, but continuing as packages might be pre-installed via system."
 fi
 
-echo "Запуск приложения..."
-$PYTHON_EXE main.py
+echo "Starting application..."
+python main.py
