@@ -44,11 +44,11 @@ def register():
     form = RegistrationForm()
     if form.validate_on_submit():
         if form.password.data != form.confirm_password.data:
-            return render_template('registation.html', title='Регистрация', form=form,
+            return render_template('register.html', title='Регистрация', form=form,
                                    message='Пароли не совпадают')
         db_session = database.create_session()
         if db_session.query(User).filter(User.email == form.email.data).first():
-            return render_template('registation.html', title='Регистрация', form=form,
+            return render_template('register.html', title='Регистрация', form=form,
                                    message='Уже существует')
         user = User(name=form.username.data, email=form.email.data, steam_id=form.steam_id.data)
         user.set_password(form.password.data)
