@@ -1,17 +1,16 @@
+import os
 from json import dumps
-from flask import Flask, render_template, redirect, session, request, url_for
-from app.forms.register_form import RegistrationForm
+
+from flask import Flask, render_template, redirect, request, url_for
+from flask_login import LoginManager, login_user, logout_user, current_user, login_required
+
+from app import database
 from app.forms.login_form import LoginForm
 from app.forms.profile_form import ProfileForm
-from app import database
-from app.models.users import User
-
-from flask_login import LoginManager, login_user, logout_user, current_user, login_required
-import os
+from app.forms.register_form import RegistrationForm
 from app.models.user_game import UserGame
-from app.models.game import Game
+from app.models.users import User
 from app.services.steam_api import save_avatar, get_owned_games
-from app.services.rawg_api import get_game_info
 
 app = Flask(__name__, template_folder='app/templates', static_folder='app/static')
 app.config['SECRET_KEY'] = 'secret!'

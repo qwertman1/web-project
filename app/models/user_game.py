@@ -1,6 +1,7 @@
 import sqlalchemy
 from app.database import SqlAlchemyBase
 
+
 class UserGame(SqlAlchemyBase):
     __tablename__ = 'user_game'
 

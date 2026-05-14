@@ -19,7 +19,8 @@ class ProfileForm(FlaskForm):
     )
     avatar = FileField(
         "Аватар",
-        validators=[Optional(), FileAllowed(["jpg", "jpeg", "png", "webp"], "Этот формат не поддерживается")],
+        validators=[Optional(),
+                    FileAllowed(["jpg", "jpeg", "png", "webp"], "Этот формат не поддерживается")],
     )
     current_password = PasswordField(
         "Текущий пароль",

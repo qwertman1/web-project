@@ -35,19 +35,6 @@
     </select>
 </form>
 
-<form method="GET" class="mb-3">
-    <label for="sortSelect">Сортировка:</label>
-    <select id="sortSelect" name="sort" onchange="this.form.submit()">
-        {% if sort_by == 'time' %}
-        <option value="time" selected>По времени в игре</option>
-        <option value="alphabet">По алфавиту</option>
-        {% else %}
-        <option value="time">По времени в игре</option>
-        <option value="alphabet" selected>По алфавиту</option>
-        {% endif %}
-    </select>
-</form>
-
 <div class="game-grid">
     {% for game in games %}
     <div class="game-card">

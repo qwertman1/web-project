@@ -1,4 +1,5 @@
 import pprint
+
 import requests
 
 server_address = 'https://api.rawg.io/api/games/portal-2?key='

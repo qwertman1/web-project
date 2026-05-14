@@ -1,8 +1,7 @@
-from app import database
-from werkzeug.security import generate_password_hash
 import sqlalchemy
+
 from app.database import SqlAlchemyBase
-from sqlalchemy import orm
+
 
 class Game(SqlAlchemyBase):
     __tablename__ = 'game'
